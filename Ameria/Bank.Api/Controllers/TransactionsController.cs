@@ -35,6 +35,8 @@ public class TransactionsController : ControllerBase
         return Guid.Parse(id);
     }
 
+
+    //Deposit-i u Withdraw-i hamar erevi lockera petq
     [HttpPost("{iban}/deposit")]
     public async Task<IActionResult> Deposit(string iban, DepositDto dto)
     {
@@ -85,11 +87,13 @@ public class TransactionsController : ControllerBase
 
     [HttpPost("{fromIban}/transfer")]
     public async Task<IActionResult> Transfer(
-     string fromIban,
-     TransferDto dto,
-     [FromHeader(Name = "Idempotency-Key")] string idempotencyKey
- )
+        string fromIban,
+        TransferDto dto,
+        [FromHeader(Name = "Idempotency-Key")] string idempotencyKey
+    )
     {
+        
+        //senc validationner-i hamar karas nayes fluent validation package@ 
         if (dto.AmountCents <= 0)
             return BadRequest("Amount must be positive.");
 
@@ -156,12 +160,13 @@ public class TransactionsController : ControllerBase
                 CorrelationId = corr
             }
         );
-
+        
+        //esi chem jogum inchi hamara 
         _db.IdempotencyRecords.Add(new IdempotencyRecord
         {
             UserId = uid,
             Key = idempotencyKey,
-            StatusCode = 200,
+            StatusCode = 200,  //use enums 
             ResponseJson = System.Text.Json.JsonSerializer.Serialize(responseObj)
         });
 
@@ -184,10 +189,12 @@ public class TransactionsController : ControllerBase
             .OrderByDescending(t => t.CreatedAtUtc)
             .Select(t => new { t.Id, t.Type, t.AmountCents, t.Description, t.CorrelationId, t.CreatedAtUtc })
             .ToListAsync();
-
+        
+            //stexel response model sarqi, imast chuni anonymous type het tal@
         return Ok(list);
     }
 
+    //mi hat generic pagination request model sarqi u generic paginated response model
     [HttpGet("{iban}/statement")]
     public async Task<IActionResult> Statement(
         string iban,

@@ -2,6 +2,8 @@
 
 #nullable disable
 
+//datarka , misht maqur pahi migrationner@ 
+
 namespace Bank.Api.Migrations
 {
     /// <inheritdoc />

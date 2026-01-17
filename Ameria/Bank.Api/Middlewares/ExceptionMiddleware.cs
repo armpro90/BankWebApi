@@ -34,7 +34,7 @@ public class ExceptionMiddleware : IMiddleware
     private static async Task WriteProblem(HttpContext context, int status, string title, string detail)
     {
         context.Response.StatusCode = status;
-        context.Response.ContentType = "application/problem+json";
+        context.Response.ContentType = "application/problem+json";  //esi chista ?
 
         var problem = new ProblemDetails
         {

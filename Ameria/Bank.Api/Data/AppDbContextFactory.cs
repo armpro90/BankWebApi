@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace Bank.Api.Data;
 
+
+//es classd usage chuni
 public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
 {
     public AppDbContext CreateDbContext(string[] args)

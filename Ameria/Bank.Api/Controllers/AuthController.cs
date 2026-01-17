@@ -11,8 +11,7 @@ namespace Bank.Api.Controllers;
 [ApiController]
 [Route("api/auth")]
 public class AuthController : ControllerBase
-{
-    
+{ 
     private readonly AppDbContext _db;
     private readonly JwtTokenService _jwt;
     private readonly RefreshTokenService _refresh;
@@ -27,6 +26,7 @@ public class AuthController : ControllerBase
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterDto dto)
     {
+        //check is email valid format
         var email = (dto.Email ?? "").Trim().ToLowerInvariant();
         if (string.IsNullOrWhiteSpace(email)) return BadRequest("Email is required.");
         if (string.IsNullOrWhiteSpace(dto.Password)) return BadRequest("Password is required.");
@@ -44,6 +44,8 @@ public class AuthController : ControllerBase
         _db.Users.Add(user);
         await _db.SaveChangesAsync();
 
+        //stex sxala ashxatelu, user.id misht 0-ya het talu
+        //hamer stex petq chi inch vor data het tal, @st restfull-i petqa prosto Ok het tas
         return Ok(new { user.Id, user.Email });
     }
 
@@ -52,7 +54,8 @@ public class AuthController : ControllerBase
     {
         var email = (dto.Email ?? "").Trim().ToLowerInvariant();
 
-        var user = await _db.Users.FirstOrDefaultAsync(x => x.Email == email);
+        //mist ogtacorci CancellationToken vorpes param
+        var user = await _db.Users.FirstOrDefaultAsync(x => x.Email == email); 
         if (user is null) return Unauthorized("Invalid credentials.");
 
         if (!PasswordHasher.Verify(dto.Password, user.PasswordHash))
@@ -64,6 +67,7 @@ public class AuthController : ControllerBase
         // refresh token lives 14 days
         await _refresh.StoreAsync(user.Id, refreshToken, TimeSpan.FromDays(14));
 
+        // xi ches sareqel response modelner? bolor texerum anonymous objectner es het talis
         return Ok(new
         {
             accessToken,

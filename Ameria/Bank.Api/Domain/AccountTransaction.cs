@@ -1,5 +1,6 @@
 namespace Bank.Api.Domain;
 
+//arandzin file sarqi , amen class petqa arandzin file-um lini, u lav klini folder-nerov arandznacnes
 public enum TxType
 {
     Deposit = 1,
@@ -20,7 +21,7 @@ public class AccountTransaction
     // positive for incoming, negative for outgoing
     public long AmountCents { get; set; }
 
-    public string Description { get; set; } = "";
+    public string Description { get; set; } = "";  // sra poxaren string.Empty
 
     public Guid? CorrelationId { get; set; } // links both sides of transfer
 
