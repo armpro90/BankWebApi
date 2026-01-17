@@ -13,7 +13,8 @@ namespace Bank.Api.Controllers;
 [Route("api/accounts")]
 [Authorize]
 public class AccountsController : ControllerBase
-{
+{ 
+    // never use db context in controller directly. look repository pattern
     private readonly AppDbContext _db;
 
     public AccountsController(AppDbContext db)
@@ -21,6 +22,7 @@ public class AccountsController : ControllerBase
         _db = db;
     }
 
+    //private methods should be in the amenanerqev@ classi
     private Guid GetUserId()
     {
         var id =
@@ -38,10 +40,12 @@ public class AccountsController : ControllerBase
     public async Task<IActionResult> Create(CreateAccountDto dto)
     {
         var iban = (dto.Iban ?? "").Trim();
-        if (iban.Length < 8) return BadRequest("Invalid IBAN.");
+        if (iban.Length < 8)  //clean code -> never use "magic" numbers , instead create private const int ibanMinLeghtn
+            return BadRequest("Invalid IBAN.");
 
         var uid = GetUserId();
-
+        
+        // for value types dont use "var", write bool instead
         var exists = await _db.Accounts.AnyAsync(a => a.Iban == iban);
         if (exists) return BadRequest("IBAN already exists.");
 
@@ -49,7 +53,7 @@ public class AccountsController : ControllerBase
         {
             UserId = uid,
             Iban = iban,
-            BalanceCents = 0
+            BalanceCents = 0 //esi karas chgres, inq@ meka default-ov 0-a
         };
 
         _db.Accounts.Add(account);
@@ -58,11 +62,12 @@ public class AccountsController : ControllerBase
         return Ok(new { account.Id, account.Iban, account.BalanceCents });
     }
 
+    //sra route-@ lav@ chi, edqan el haskanali chi 
     [HttpGet("mine")]
     public async Task<IActionResult> Mine()
     {
         var uid = GetUserId();
-
+ 
         var accounts = await _db.Accounts
             .Where(a => a.UserId == uid)
             .Select(a => new { a.Id, a.Iban, a.BalanceCents, a.CreatedAtUtc })

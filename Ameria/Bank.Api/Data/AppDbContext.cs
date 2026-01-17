@@ -16,6 +16,7 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // table-neri hamar arandzin ConfigurationModel-ner sarqi u columner@ u indexner@ @ndex define ara
 
         modelBuilder.Entity<RefreshToken>()
             .HasIndex(x => x.TokenHash)
